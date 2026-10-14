@@ -1,12 +1,8 @@
 """
 research_agent.py — Concrete Research Agent built on Google ADK.
-
-Inherits from BaseAgent, demonstrates:
-  - Inheritance + @abstractmethod implementation
-  - ADK Agent / Runner / InMemorySessionService pattern
-  - Tool registration via google.adk.tools.FunctionTool
 """
 
+import asyncio
 import os
 from typing import Any
 
@@ -19,8 +15,6 @@ from google.genai import types as genai_types
 from agents.base_agent import AgentConfig, BaseAgent
 from tools.search_tool import WebSearchTool
 
-
-# ── Tool wrapper ──────────────────────────────────────────────────────────────
 
 def web_search(query: str) -> str:
     """
@@ -36,37 +30,28 @@ def web_search(query: str) -> str:
     return tool(query)
 
 
-# ── Agent ─────────────────────────────────────────────────────────────────────
-
 class ResearchAgent(BaseAgent):
-    """
-    A Research Assistant agent that answers questions by searching the web.
-
-    Extends BaseAgent and implements the full ADK lifecycle:
-    setup() → run() → summarize().
-    """
+    """Research Assistant agent built on Google ADK."""
 
     SYSTEM_PROMPT = (
         "You are an expert research assistant. "
         "When asked a question, use the web_search tool to find current, "
-        "accurate information. Synthesize the results into a clear, "
+      "accurate information. Synthesize the results into a clear, "
         "concise answer. Always cite your sources."
     )
 
     def __init__(self, config: AgentConfig | None = None) -> None:
         if config is None:
             config = AgentConfig(
-                name="research-agent",
+                name="research_agent",
                 model="gemini-2.0-flash",
                 max_iterations=5,
             )
         super().__init__(config)
         self._runner: Runner | None = None
         self._session_service: InMemorySessionService | None = None
-        self._session_id: str = "research-session-01"
-        self._user_id: str = "user-01"
-
-    # ── BaseAgent implementation ──────────────────────────────────────────────
+        self._session_id: str = "research_session_01"
+        self._user_id: str = "user_01"
 
     def setup(self) -> None:
         """Initialize the ADK runner, session service, and register tools."""
@@ -84,11 +69,11 @@ class ResearchAgent(BaseAgent):
         )
 
         self._session_service = InMemorySessionService()
-        self._session_service.create_session(
+        asyncio.run(self._session_service.create_session(
             app_name=self.name,
             user_id=self._user_id,
             session_id=self._session_id,
-        )
+        ))
 
         self._runner = Runner(
             agent=adk_agent,
