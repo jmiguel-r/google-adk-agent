@@ -77,5 +77,5 @@ It is Gemini-native and integrates with Vertex AI for deployment...
 
 ## Author
 
-**José Miguel Ramírez** — AI/ML Engineer  
+**Juan Miguel Ramírez** — AI/ML Engineer  
 [GitHub](https://github.com/jmiguel-r) · [LinkedIn](https://linkedin.com/in/jmiguel-r)
