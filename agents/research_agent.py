@@ -3,6 +3,7 @@ research_agent.py — Concrete Research Agent built on Google ADK.
 """
 
 import asyncio
+import logging
 import os
 from typing import Any
 
@@ -13,7 +14,10 @@ from google.adk.tools import FunctionTool
 from google.genai import types as genai_types
 
 from agents.base_agent import AgentConfig, BaseAgent
+from guardrails.guard_manager import GuardManager
 from tools.search_tool import WebSearchTool
+
+logger = logging.getLogger(__name__)
 
 
 def web_search(query: str) -> str:
@@ -52,6 +56,7 @@ class ResearchAgent(BaseAgent):
         self._session_service: InMemorySessionService | None = None
         self._session_id: str = "research_session_01"
         self._user_id: str = "user_01"
+        self._guard = GuardManager(log_risk=True)
 
     def setup(self) -> None:
         """Initialize the ADK runner, session service, and register tools."""
@@ -85,9 +90,18 @@ class ResearchAgent(BaseAgent):
         print(f"✓ {self.name} ready ({self.model})")
 
     def run(self, query: str) -> str:
-        """Send a query to the agent and return the final text response."""
+        """
+        Send a query to the agent and return the final text response.
+        Input and output are validated through the guardrail pipeline.
+        """
         self._require_initialized()
+        result = self._guard.run(query, self._raw_run)
+        if not result.success:
+            logger.warning("Guard blocked query. stage=%s", result.blocked_at)
+        return result.response
 
+    def _raw_run(self, query: str) -> str:
+        """Internal: call the ADK runner without guardrail wrapping."""
         content = genai_types.Content(
             role="user",
             parts=[genai_types.Part(text=query)],
