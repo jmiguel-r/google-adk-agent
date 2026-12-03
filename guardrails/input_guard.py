@@ -87,15 +87,30 @@ _MEDIUM_RISK_RE = _compile(_MEDIUM_RISK_PATTERNS)
 def _try_import_presidio():
     """Import Presidio lazily. Returns (analyzer, anonymizer) or (None, None).
     Degrades gracefully if Presidio is not installed or spaCy model is missing.
+    Uses NlpEngineProvider to avoid auto-download of spaCy models at runtime.
     """
     try:
         from presidio_analyzer import AnalyzerEngine
+        from presidio_analyzer.nlp_engine import NlpEngineProvider
         from presidio_anonymizer import AnonymizerEngine
-        analyzer = AnalyzerEngine()
-        anonymizer = AnonymizerEngine()
-        return analyzer, anonymizer
+
+        # Try models in order from smallest to largest — use whatever is installed.
+        # NlpEngineProvider with explicit config avoids Presidio's auto-download behavior.
+        for model_name in ("en_core_web_sm", "en_core_web_md", "en_core_web_lg"):
+            try:
+                import spacy
+                spacy.load(model_name)  # raises OSError if not installed
+                cfg = {"nlp_engine_name": "spacy", "models": [{"lang_code": "en", "model_name": model_name}]}
+                provider = NlpEngineProvider(nlp_configuration=cfg)
+                nlp_engine = provider.create_engine()
+                analyzer = AnalyzerEngine(nlp_engine=nlp_engine, supported_languages=["en"])
+                anonymizer = AnonymizerEngine()
+                return analyzer, anonymizer
+            except OSError:
+                continue
+
+        return None, None  # no model found — PII detection disabled
     except Exception:
-        # ImportError, OSError, network error when spaCy model is missing, etc.
         return None, None
 
 
