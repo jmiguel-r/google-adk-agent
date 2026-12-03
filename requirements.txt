@@ -1,4 +1,10 @@
-google-adk>=0.3.0
-google-generativeai>=0.8.0
+# Core ADK + Gemini
+google-adk>=2.15.0
+google-genai>=2.0.0
+
+# Vertex AI Agent Engine deployment
+google-cloud-aiplatform[adk,agent_engines]>=1.60.0
+
+# Utilities
 python-dotenv>=1.0.0
 pydantic>=2.0.0
