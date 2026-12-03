@@ -56,7 +56,7 @@ def web_search(query: str) -> str:
 
 root_agent = Agent(
     name="research_agent",
-    model="gemini-2.0-flash",
+    model="gemini-3.5-flash-lite",
     instruction=(
         "You are an expert research assistant. "
         "When asked a question, use the web_search tool to find current, "

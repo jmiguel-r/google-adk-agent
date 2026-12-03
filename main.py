@@ -8,6 +8,9 @@ Usage:
 """
 
 import sys
+from dotenv import load_dotenv
+load_dotenv()
+
 from agents.base_agent import AgentConfig
 from agents.research_agent import ResearchAgent
 
@@ -19,8 +22,8 @@ def main() -> None:
     )
 
     config = AgentConfig(
-        name="research-agent",
-        model="gemini-2.0-flash",
+        name="research_agent",
+        model="gemini-3.5-flash-lite",
         max_iterations=5,
         metadata={"version": "1.0.0", "sprint": "1"},
     )

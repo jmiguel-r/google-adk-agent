@@ -44,7 +44,7 @@ class ResearchAgent(BaseAgent):
         if config is None:
             config = AgentConfig(
                 name="research_agent",
-                model="gemini-2.0-flash",
+                model="gemini-3.5-flash-lite",
                 max_iterations=5,
             )
         super().__init__(config)
